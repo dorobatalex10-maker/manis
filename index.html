@@ -1,0 +1,247 @@
+/glass-tuning/
+├─ app/
+│  ├─ layout.jsx
+│  ├─ page.jsx                → Hero principal + global header
+│  ├─ detailing/page.jsx
+│  ├─ electronica/page.jsx
+│  ├─ reparatii/page.jsx
+│  ├─ shop/page.jsx
+│  └─ components/
+│      ├─ GlobalHeader.jsx
+│      ├─ GarageFilter.jsx
+│      ├─ HubSection.jsx
+│      ├─ ServiceCard.jsx
+│      ├─ UpsellWidget.jsx
+│      └─ MotionWrapper.jsx
+├─ styles/globals.css
+├─ package.json
+└─ next.config.js
+/glass-tuning/
+├─ app/
+│  ├─ layout.jsx
+│  ├─ page.jsx                → Hero principal + global header
+│  ├─ detailing/page.jsx
+│  ├─ electronica/page.jsx
+│  ├─ reparatii/page.jsx
+│  ├─ shop/page.jsx
+│  └─ components/
+│      ├─ GlobalHeader.jsx
+│      ├─ GarageFilter.jsx
+│      ├─ HubSection.jsx
+│      ├─ ServiceCard.jsx
+│      ├─ UpsellWidget.jsx
+│      └─ MotionWrapper.jsx
+├─ styles/globals.css
+├─ package.json
+└─ next.config.js
+{
+  "name": "glass-tuning",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "14.2.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zustand": "^4.5.0",
+    "framer-motion": "^11.1.7",
+    "tailwindcss": "^3.4.0",
+    "clsx": "^2.0.0"
+  }
+}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-black text-white font-sans overflow-x-hidden;
+  background: radial-gradient(circle at 50% 0%, #0a0a0a 0%, #000 80%);
+}
+
+.glass {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.cta {
+  @apply px-8 py-3 uppercase font-semibold tracking-widest;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #c8a96e 0%, #8b6914 100%);
+  color: #111;
+}
+"use client";
+import GarageFilter from "./GarageFilter";
+import { motion } from "framer-motion";
+
+export default function GlobalHeader() {
+  return (
+    <motion.header
+      initial={{ y: -60, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6 }}
+      className="glass fixed top-0 w-full z-50 py-4 px-8 flex justify-between items-center"
+    >
+      <div className="text-[#C8A96E] font-bold tracking-[4px] text-sm">
+        GLASS TUNING
+      </div>
+      <div className="hidden md:flex gap-6 text-xs tracking-wider text-gray-400">
+        <a href="/">Acasă</a>
+        <a href="/detailing">Detailing</a>
+        <a href="/electronica">Electronică</a>
+        <a href="/reparatii">Reparații</a>
+        <a href="/shop">Shop</a>
+        <a href="/contact">Contact</a>
+      </div>
+      <GarageFilter />
+    </motion.header>
+  );
+}
+"use client";
+import { useState } from "react";
+import { motion } from "framer-motion";
+
+export default function GarageFilter() {
+  const [marca, setMarca] = useState("");
+  const [model, setModel] = useState("");
+  const [an, setAn] = useState("");
+
+  const marci = ["BMW", "Mercedes", "Audi", "Volkswagen", "Dacia", "Toyota", "Ford"];
+  const modele = { BMW: ["Seria 3", "X5", "M3"], Mercedes: ["C‑Class","GLC","AMG GT"], Audi: ["A4","Q5","RS6"] };
+  const ani = ["2024","2023","2022","2021","2020"];
+
+  return (
+    <motion.div whileHover={{ scale: 1.02 }} className="flex gap-2 items-center bg-black/60 px-3 py-2 rounded-lg border border-white/10">
+      <select value={marca} onChange={e=>setMarca(e.target.value)} className="bg-transparent text-xs text-gray-300 focus:text-[#C8A96E]">
+        <option value="">Marca</option>
+        {marci.map(m=><option key={m}>{m}</option>)}
+      </select>
+      <select value={model} onChange={e=>setModel(e.target.value)} disabled={!marca} className="bg-transparent text-xs text-gray-300 focus:text-[#C8A96E]">
+        <option value="">Model</option>
+        {(modele[marca]||[]).map(m=><option key={m}>{m}</option>)}
+      </select>
+      <select value={an} onChange={e=>setAn(e.target.value)} className="bg-transparent text-xs text-gray-300 focus:text-[#C8A96E]">
+        <option value="">An</option>
+        {ani.map(a=><option key={a}>{a}</option>)}
+      </select>
+    </motion.div>
+  );
+}
+"use client";
+import { motion } from "framer-motion";
+import ServiceCard from "./ServiceCard";
+import UpsellWidget from "./UpsellWidget";
+import clsx from "clsx";
+
+export default function HubSection({ hub }) {
+  const accent = hub.color;
+  return (
+    <section className="py-20 px-6 md:px-16 relative">
+      <motion.div
+        className="mb-12"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
+        <h2 className={clsx("text-4xl md:text-5xl font-bold tracking-wide", "text-[color:var(--accent)]")} style={{"--accent":accent}}>
+          {hub.name}
+        </h2>
+        <p className="text-sm text-gray-400 tracking-widest mt-2">{hub.tagline}</p>
+      </motion.div>
+
+      <div className="grid md:grid-cols-3 gap-6 mb-12">
+        {hub.services.map(s => (
+          <ServiceCard key={s} service={s} color={accent}/>
+        ))}
+      </div>
+
+      <UpsellWidget upsells={hub.upsells} color={accent}/>
+    </section>
+  );
+}
+"use client";
+import { motion } from "framer-motion";
+
+export default function ServiceCard({ service, color }) {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.03, boxShadow: `0 0 20px ${color}44` }}
+      transition={{ type:"spring", stiffness: 150, damping: 12 }}
+      className="bg-[#0A0A0A] p-6 rounded-lg border border-white/10 cursor-pointer relative overflow-hidden"
+    >
+      <div style={{background:`linear-gradient(90deg,${color},transparent)`}} className="absolute h-1 w-full top-0 left-0"/>
+      <h3 className="text-sm tracking-wider mb-2 text-gray-100">{service}</h3>
+      <p className="text-xs text-gray-500">→ Vezi detalii și programare</p>
+    </motion.div>
+  );
+}
+"use client";
+import { motion } from "framer-motion";
+
+export default function UpsellWidget({ upsells, color }) {
+  return (
+    <div className="mt-10 grid gap-4">
+      {upsells.map((u,i)=>(
+        <motion.div
+          key={i}
+          whileHover={{ scale:1.02, backgroundColor:`${color}22` }}
+          className="flex justify-between items-center p-4 rounded border border-white/10 bg-[#050505]"
+        >
+          <span className="text-gray-300 text-xs">{u.from}</span>
+          <span className="text-gray-500 text-sm">→</span>
+          <span style={{color}} className="text-xs font-semibold">{u.to}</span>
+          <span className="text-gray-500 text-[10px] ml-4">{u.reason}</span>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+import GlobalHeader from "./components/GlobalHeader";
+import HubSection from "./components/HubSection";
+
+const hubs = [
+  {
+    id:"detailing",name:"Detailing & Protecție",color:"#C8A96E",
+    tagline:"Shine. Protect. Impress.",
+    services:["Polish Auto","Protecție Ceramică","Folie PPF","Folii Geamuri","Colantări"],
+    upsells:[{from:"Polish Faruri",to:"Folie Protecție Faruri",reason:"Protejează investiția după polish"}]
+  },
+  {
+    id:"electronica",name:"Electronică & Multimedia",color:"#4A9EBF",
+    tagline:"Connect. Secure. Drive Smart.",
+    services:["Alarme Auto","GPS Tracking","Sonorizări","Car Kit","Senzori Parcare"],
+    upsells:[{from:"Alarmă Auto",to:"GPS Tracking",reason:"Securitate completă"}]
+  },
+  {
+    id:"reparatii",name:"Reparații & Mentenanță",color:"#E07B54",
+    tagline:"Fix. Restore. Perfect.",
+    services:["Reparații Parbrize","Recondiționări Faruri","Tapițerie Auto","Detailing Interior"],
+    upsells:[{from:"Reparație Parbriz",to:"Folie Anti‑Impact",reason:"Previne ciobituri viitoare"}]
+  },
+  {
+    id:"shop",name:"Shop Online",color:"#7FB069",
+    tagline:"Browse. Order. Install.",
+    services:["Accesorii Auto","Produse Detailing","Frigidere Auto","Jante & Anvelope"],
+    upsells:[{from:"Produs Detailing",to:"Serviciu Polish",reason:"Rezultate profesionale"}]
+  }
+];
+
+export default function Page() {
+  return (
+    <>
+      <GlobalHeader/>
+      <section className="h-screen flex flex-col justify-center items-center text-center">
+        <h1 className="text-6xl md:text-8xl font-bold tracking-tight"><span className="text-[#C8A96E]">Glass Tuning</span></h1>
+        <p className="text-gray-400 mt-4 tracking-widest text-sm">20 ANI EXPERIENȚĂ · 52K+ CLIENȚI · PREMIUM AUTO CARE</p>
+        <div className="mt-8">
+          <button className="cta mr-4">Programare Online</button>
+          <button className="border border-[#C8A96E] text-[#C8A96E] px-8 py-3 uppercase text-sm tracking-widest rounded">Evaluare Gratuită</button>
+        </div>
+      </section>
+
+      {hubs.map(h => <HubSection key={h.id} hub={h}/>)}
+    </>
+  );
+}
